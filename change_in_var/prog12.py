@@ -1,42 +1,18 @@
-import pandas as pd
-import numpy as np
-from change_in_var import prog11
+"""Historical entry point for variance change with unknown baseline parameters; see docs/legacy.md."""
 
-"""
-This is a program for detecting a 2-sided change in the variance with known baseline mean but unknown baseline variance.
-representatives eta1 and eta2 for the ratio of s.d.
-
-input:
-======
-    :x: data
-    :mu: mean
-    :eta1: representative ratio of s.d.
-    :eta2: representative ratio of s.d.
-    :cutoff:
-"""
+from spc_detection._legacy_inputs import entry_point, historical_tuple, observation_row
+from spc_detection._legacy_inputs import variance_pair_prior
+from spc_detection.research import detect_variance_invariant
 
 
-# def two_sided_change_in_var_unknown_baseline_variance(x: pd.DataFrame, mu: float, eta1: float, eta2: float, cutoff: float):
-def prog12(x: pd.DataFrame, mu: float, eta1: float, eta2: float, cutoff: float):
-    z = ( x - mu ) / ( x[0] - mu )
-    _, length = z.shape
+def prog12(x, mu, eta1, eta2, cutoff):
+    """Return (first 1-based alarm or None, 0) for legacy callers."""
+    prior = variance_pair_prior(eta1, eta2)
+    result = detect_variance_invariant(
+        observation_row(x), mean=mu, sd=None, threshold=cutoff, precision_prior=prior,
+    )
+    return historical_tuple(result)
 
-    w = 10**-10 * np.cumsum(np.ones(length))
-    t1 = np.arange(length) + 1
-    t2 = np.ones(length)
 
-    N1 = np.outer(t1, t2)
-    N2 = N1.T
-    N = np.tril( N1 - N2 + 1 )
-
-    r1 = prog11.calculate_r(z, t2, length, eta1, N, N1)
-    r2 = prog11.calculate_r(z, t2, length, eta2, N, N1)
-    r = (r1 + r2)/2
-
-    c = np.cumsum(np.maximum(r, cutoff) - cutoff) - w
-    d = c.min()
-    I = np.argmin(c)
-    N = I + 1
-    nummtLENGTH = np.maximum(N-length, 0)
-
-    return N, nummtLENGTH
+if __name__ == "__main__":
+    entry_point()

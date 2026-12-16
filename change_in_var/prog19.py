@@ -1,20 +1,18 @@
-import pandas as pd
-from change_in_var import prog18
+"""Historical entry point for variance change with unknown baseline parameters; see docs/legacy.md."""
 
-"""
-This is a program for detecting a decrease in the variance with unknown baseline s.d. and unknown baseline mean.
-Mixture of discretized conditional Gamma.
-
-input:
-======
-    :x: data
-    :alpha:
-    :beta:
-    :cutoff:
-"""
+from spc_detection._legacy_inputs import entry_point, historical_tuple, observation_row
+from spc_detection._legacy_inputs import directional_grid
+from spc_detection.research import detect_variance_invariant
 
 
-# def decrease_in_var_unknown_baseline_var_unknown_baseline_mean(x: pd.DataFrame, alpha: float, beta: float, cutoff: float, low=1.1, high=40.1, step=0.1):
-def prog19(x: pd.DataFrame, alpha: float, beta: float, cutoff: float, low=1.1, high=40.1, step=0.1):
-    N, numtLENGTH = prog18.prog18(x, alpha, beta, cutoff, low, high, step)
-    return N, numtLENGTH
+def prog19(x, alpha, beta, cutoff, low=1.1, high=40.1, step=0.1):
+    """Return (first 1-based alarm or None, 0) for legacy callers."""
+    prior = directional_grid(alpha, beta, low, high, step, increase=False)
+    result = detect_variance_invariant(
+        observation_row(x), mean=None, sd=None, threshold=cutoff, precision_prior=prior,
+    )
+    return historical_tuple(result)
+
+
+if __name__ == "__main__":
+    entry_point()
