@@ -1,27 +1,16 @@
-import numpy as np
-import pandas as pd
-from change_in_trend import prog12
+"""Historical entry point for a mean shift with unknown mean and SD."""
+
+from spc_detection._legacy_inputs import entry_point, historical_tuple, observation_row
+from spc_detection.research import detect_mean_location_scale
 
 
-def prog11(x: pd.DataFrame, cutoff: float, theta, lnpsi):
-    _, p = x.shape
+def prog11(x, cutoff, theta, lnpsi=None):
+    """Return (alarm or None, 0); the obsolete lookup table is ignored."""
+    result = detect_mean_location_scale(
+        observation_row(x), gamma=theta, tau=None, threshold=cutoff, symmetric=False,
+    )
+    return historical_tuple(result)
 
-    t = np.arange( 1, p+1 )
-    w = 10**-10 * t
 
-    a, z1 = prog12.calculate_a(x, p, t, w)
-
-    lgpsi = prog12.calculate_lgpsi(a, p, lnpsi)
-
-    r = prog12.calculate_r(a, lgpsi, z1, t, p)
-
-    c = np.cumsum( np.maximum( r, cutoff ) - cutoff ) - w
-
-    d = np.min( c )
-    I = np.argmin( c )
-    N = I + 1
-    y = r[min( N, p )]
-    print( N )
-    NUMmtLENGTH = max( N-p, 0 )
-    print(NUMmtLENGTH)
-    return N, NUMmtLENGTH
+if __name__ == "__main__":
+    entry_point()
